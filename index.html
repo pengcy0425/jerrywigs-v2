@@ -1232,6 +1232,30 @@ html:has(#jy-offer[open]) {overflow:hidden}
  #jerry-best a {margin-top:16px;width:100%}
 }
 </style>
+<style>
+#jerry-fit {background:var(--cream);padding:clamp(36px,5vw,68px) 5%;text-align:center;scroll-margin-top:80px}
+#jerry-fit .jf-title {font:600 clamp(24px,4vw,40px)/1.4 "Noto Serif TC","Microsoft JhengHei",serif;letter-spacing:.04em}
+#jerry-fit .jf-kicker {display:flex;justify-content:center;align-items:center;gap:12px;font-size:14px;letter-spacing:.18em;color:var(--brown);font-weight:500;margin-bottom:10px}
+#jerry-fit .jf-kicker::before,#jerry-fit .jf-kicker::after {content:"";width:38px;height:1px;background:var(--brown-l)}
+#jerry-fit .jf-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:824px;margin:clamp(20px,3vw,32px) auto 0;gap:clamp(10px,2vw,24px)}
+#jerry-fit figure {margin:0;overflow:hidden;border-radius:16px;background:#fff;box-shadow:0 6px 24px var(--shadow);text-align:left}
+#jerry-fit figure:last-child {background:#f1e9dc}
+#jerry-fit .jf-tag {display:flex;align-items:center;justify-content:center;gap:8px;background:#594c44;color:white;font-size:clamp(14px,2vw,18px);font-weight:500;padding:12px 0;letter-spacing:.04em}
+#jerry-fit figure:last-child .jf-tag {background:#18533e}
+#jerry-fit svg {width:1.1em;height:1.1em;flex-shrink:0}
+#jerry-fit img {display:block;width:100%;height:auto;aspect-ratio:1;background:#251f1d}
+#jerry-fit figcaption {font-size:clamp(13px,1.7vw,16px);font-weight:400;padding:18px 14px 22px;text-align:center;color:var(--text-m);line-height:1.7;text-wrap:balance}
+#jerry-fit strong {display:block;font-size:clamp(16px,2.1vw,22px);font-weight:600;color:var(--text);margin-bottom:4px}
+#jerry-fit figure:last-child strong {color:#18533e}
+#jerry-fit small {display:block;font-size:13px;line-height:1.7;color:var(--text-m);margin:18px auto 0;text-wrap:balance}
+@media(max-width:560px){
+ #jerry-fit {padding-inline:3.5%}
+ #jerry-fit figure {border-radius:10px}
+ #jerry-fit figcaption {padding:12px 5px 14px}
+ #jerry-fit .jf-tag {gap:5px;padding:10px 0}
+ #jerry-fit small {max-width:24em;font-size:12px}
+}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -1366,6 +1390,29 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </a>
     </div>
   </div>
+</section>
+<section id="jerry-fit" aria-labelledby="jf-title">
+  <div class="jf-kicker">假髮穩定性對比</div>
+  <h2 id="jf-title" class="jf-title">戴得穩，先至夠自然</h2>
+  <div class="jf-pair">
+    <figure>
+      <div class="jf-tag">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m8 8 8 8M8 16l8-8"/></svg>
+        鬆脫示例
+      </div>
+      <img src="images/wind.gif" loading="lazy" decoding="async" width="400" height="400" alt="風吹時髮片被掀起的情境示例">
+      <figcaption><strong>一吹就露餡</strong>髮片翹起，一眼就睇出</figcaption>
+    </figure>
+    <figure>
+      <div class="jf-tag">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m7 12 3.5 3.5L17 9"/></svg>
+        Jerry 實測
+      </div>
+      <img src="images/helmet.gif" loading="lazy" decoding="async" width="400" height="400" alt="Jerry 假髮實測，戴上再除下頭盔後整理髮型">
+      <figcaption><strong>除盔後仍穩貼</strong>除低頭盔，髮片冇移位</figcaption>
+    </figure>
+  </div>
+  <small>兩段影片展示不同情境，實際穩定性視乎佩戴及固定方式。</small>
 </section>
 <!-- ══ PAIN POINTS ══ -->
 <div class="studio-background-sections">
