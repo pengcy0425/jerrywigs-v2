@@ -1205,6 +1205,33 @@ html:has(#jy-offer[open]) {overflow:hidden}
  #jy-offer .jy-card {padding-top:11cqw}
 }
 </style>
+<style>
+#jerry-best {padding:clamp(24px,5vw,70px) 5%;background:#f2e9df;scroll-margin-top:80px}
+#jerry-best .jb-wrap {margin:auto;max-width:960px;display:grid;grid-template-columns:minmax(270px,400px) 1fr;align-items:center;background:#fffaf4;box-shadow:0 16px 40px var(--shadow);border-radius:18px;overflow:hidden}
+#jerry-best figure {position:relative;align-self:stretch;background:#362019;min-height:320px;aspect-ratio:1;width:100%}
+#jerry-best img {width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+#jerry-best figcaption {position:absolute;bottom:0;left:0;right:0;padding:38px 20px 16px;color:white;background:linear-gradient(transparent,#180c07b3);font-size:14px;letter-spacing:.12em;pointer-events:none}
+#jerry-best .jb-body {padding:28px clamp(22px,4vw,60px)}
+#jerry-best .jb-label {display:flex;align-items:center;gap:12px;font:italic 19px Georgia,serif;color:var(--brown)}
+#jerry-best .jb-label::after {content:"";width:54px;height:1px;background:var(--brown-l)}
+#jerry-best h2 {font:600 clamp(30px,3.3vw,44px)/1.35 "Noto Serif TC","Microsoft JhengHei",serif;margin:10px 0 0;letter-spacing:.06em}
+#jerry-best .jb-price {display:flex;align-items:baseline;gap:.45em;color:#91351f;font-weight:500;white-space:nowrap}
+#jerry-best strong {font:600 clamp(48px,5vw,68px)/1.35 Georgia,serif;letter-spacing:-.035em}
+#jerry-best p {color:var(--text-m);font-weight:400;line-height:1.8;text-wrap:balance}
+#jerry-best a {margin-top:22px;display:inline-flex;justify-content:center;align-items:center;gap:9px;padding:14px 22px;border-radius:50px;color:white;background:#006a45;font-weight:500;text-decoration:none}
+#jerry-best a:hover {background:#005337}
+#jerry-best a svg {width:24px;height:24px}
+@media(max-width:800px){
+ #jerry-best .jb-wrap {grid-template-columns:1fr;max-width:400px}
+ #jerry-best figure {min-height:0}
+ #jerry-best .jb-body {padding:20px 16px 24px;text-align:center}
+ #jerry-best .jb-label {justify-content:center}
+ #jerry-best .jb-label::before {content:"";width:54px;height:1px;background:var(--brown-l)}
+ #jerry-best .jb-price {justify-content:center}
+ #jerry-best p {font-size:14px}
+ #jerry-best a {margin-top:16px;width:100%}
+}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -1317,6 +1344,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="stat"><div class="stat-n">98%</div><div class="stat-l">好評率</div></div>
       </div>
       <div class="hero-badge-float">免費<br>試戴</div>
+    </div>
+  </div>
+</section>
+<section id="jerry-best" aria-labelledby="jb-title">
+  <div class="jb-wrap">
+    <figure>
+      <img src="images/hairline-3980.gif" width="400" height="400" loading="lazy" decoding="async" alt="男士假髮前額髮線近鏡實拍">
+      <figcaption>髮線近鏡實拍</figcaption>
+    </figure>
+    <div class="jb-body">
+      <div class="jb-label">Jerry’s Pick</div>
+      <h2 id="jb-title">性價比熱賣款</h2>
+      <div class="jb-price">現只需 <strong>3,980</strong> 人民幣</div>
+      <p>修剪、設計全包，可按喜好設計任意髮型。</p>
+      <a href="https://wa.me/8617868002049" target="_blank" rel="noopener" aria-label="WhatsApp 聯絡 Jerry，立即溝通">
+        <svg aria-hidden="true" viewBox="0 0 32 32" fill="white">
+        <path fill="none" stroke="currentColor" stroke-width="2.4" d="M4.6 23A13.5 13.5 0 1 1 10 28L2.5 30Z"/>
+        <path d="M11 8q-1 0-2 2c-2 5 6 14 12 13q3-.5 3-4l-5-2-2 2q-4-2-5-5l2-2-2-4z"/>
+      </svg>聯絡 Jerry 立即溝通
+      </a>
     </div>
   </div>
 </section>
