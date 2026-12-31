@@ -1217,7 +1217,7 @@ html:has(#jy-offer[open]) {overflow:hidden}
 #jerry-best {padding:clamp(24px,5vw,70px) 5%;background:#f2e9df;scroll-margin-top:80px}
 #jerry-best .jb-wrap {margin:auto;max-width:960px;display:grid;grid-template-columns:minmax(270px,400px) 1fr;align-items:center;background:#fffaf4;box-shadow:0 16px 40px var(--shadow);border-radius:18px;overflow:hidden}
 #jerry-best figure {position:relative;align-self:stretch;background:#362019;min-height:320px;aspect-ratio:1;width:100%}
-#jerry-best img {width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+#jerry-best img, #jerry-best video {pointer-events:none;width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
 #jerry-best figcaption {position:absolute;bottom:0;left:0;right:0;padding:38px 20px 16px;color:white;background:linear-gradient(transparent,#180c07b3);font-size:14px;letter-spacing:.12em;pointer-events:none}
 #jerry-best .jb-body {padding:28px clamp(22px,4vw,60px)}
 #jerry-best .jb-label {display:flex;align-items:center;gap:12px;font:italic 19px Georgia,serif;color:var(--brown)}
@@ -1251,7 +1251,7 @@ html:has(#jy-offer[open]) {overflow:hidden}
 #jerry-fit .jf-tag {display:flex;align-items:center;justify-content:center;gap:8px;background:#594c44;color:white;font-size:clamp(14px,2vw,18px);font-weight:500;padding:12px 0;letter-spacing:.04em}
 #jerry-fit figure:last-child .jf-tag {background:#18533e}
 #jerry-fit svg {width:1.1em;height:1.1em;flex-shrink:0}
-#jerry-fit img {display:block;width:100%;height:auto;aspect-ratio:1;background:#251f1d}
+#jerry-fit img, #jerry-fit video {pointer-events:none;display:block;width:100%;height:auto;aspect-ratio:1;background:#251f1d}
 #jerry-fit figcaption {font-size:clamp(13px,1.7vw,16px);font-weight:400;padding:18px 14px 22px;text-align:center;color:var(--text-m);line-height:1.7;text-wrap:balance}
 #jerry-fit strong {display:block;font-size:clamp(16px,2.1vw,22px);font-weight:600;color:var(--text);margin-bottom:4px}
 #jerry-fit figure:last-child strong {color:#18533e}
@@ -2428,45 +2428,84 @@ document.querySelectorAll('.faq-q').forEach(q => {
 </script>
 <script>
 (() => {
-  // Only fetch full animations after navigation towards their sections.
-  const images = [...document.querySelectorAll('img[data-motion]')];
-  const observer = 'IntersectionObserver' in window
-    ? new IntersectionObserver(entries => {
-        for (const entry of entries) if (entry.isIntersecting) animate(entry.target);
-      }, { rootMargin: '180px 0px' }) : null;
-
-  function animate(img) {
-    if (!img.dataset.motion) return;
-    if (observer) observer.unobserve(img);
-    const src = img.dataset.motion;
-    delete img.dataset.motion;
-    img.loading = 'eager';
-    img.fetchPriority = 'auto';
-    img.onerror = () => {
-      img.onerror = null;
-      img.src = src.replace(/\.webp$/, '.gif');
-    };
-    img.src = src;
-  }
-
-  function arm() {
-    if (!window.scrollY && !location.hash) return;
-    if (observer) {
-      images.forEach(img => observer.observe(img));
-      window.removeEventListener('scroll', arm);
-      window.removeEventListener('pageshow', arm);
-      window.removeEventListener('hashchange', arm);
-    } else {
-      images.forEach(img => {
-        const rect = img.getBoundingClientRect();
-        if (rect.top < innerHeight + 180 && rect.bottom > -180) animate(img);
-      });
+  // Delay media downloads until the hero is ready, except for visible clips.
+  const stills = [...document.querySelectorAll('img[data-motion]')];
+  const clips = new Map();
+  const visible = new Set();
+  function sync(img) {
+    const video = clips.get(img);
+    if (!video) return;
+    if (document.hidden || !visible.has(img)) {
+      video.pause();
+      return;
     }
+    video.play().catch(error => {
+      if (error.name !== 'AbortError' && visible.has(img)) video.onerror?.();
+    });
   }
-  window.addEventListener('scroll', arm, {passive:true});
-  window.addEventListener('pageshow', arm);
-  window.addEventListener('hashchange', arm);
-  arm();
+  function prepare(img) {
+    if (clips.has(img)) return;
+    const video = document.createElement('video');
+    clips.set(img, video);
+    video.muted = video.defaultMuted = video.loop = video.playsInline = true;
+    video.disablePictureInPicture = true;
+    video.preload = 'auto';
+    video.poster = img.src;
+    video.width = video.height = 400;
+    video.setAttribute('aria-label', img.alt);
+    video.onerror = () => {
+      video.onerror = null;
+      clips.set(img, null);
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      img.loading = 'eager';
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = img.dataset.motion.replace('.webp', '.gif');
+      };
+      img.src = img.dataset.motion;
+      video.replaceWith(img);
+    };
+    video.src = img.dataset.motion.replace('.webp', '.mp4');
+    img.replaceWith(video);
+    sync(img);
+  }
+  const figures = stills.map(img => img.closest('figure'));
+  if (!('IntersectionObserver' in window)) {
+    window.addEventListener('load', () => stills.forEach(img => { visible.add(img); prepare(img); }));
+    return;
+  }
+  const playback = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const img = stills[figures.indexOf(entry.target)];
+      if (entry.isIntersecting) {
+        visible.add(img);
+        if (!clips.has(img)) prepare(img);
+        else sync(img);
+      } else {
+        visible.delete(img);
+        sync(img);
+      }
+    }
+  });
+  figures.forEach(figure => playback.observe(figure));
+  document.addEventListener('visibilitychange', () => stills.forEach(sync));
+  window.addEventListener('pageshow', () => stills.forEach(sync));
+  window.addEventListener('load', () => {
+    const warm = () => {
+      prepare(stills[0]);
+      const ahead = new IntersectionObserver(entries => {
+        for (const entry of entries) if (entry.isIntersecting) {
+          ahead.unobserve(entry.target);
+          prepare(stills[figures.indexOf(entry.target)]);
+        }
+      }, {rootMargin:Math.round(innerHeight * 0.70) + 'px 0px'});
+      figures.slice(1).forEach(figure => ahead.observe(figure));
+    };
+    if (window.requestIdleCallback) requestIdleCallback(warm, {timeout:600});
+    else setTimeout(warm, 100);
+  }, {once:true});
 })();
 </script>
 </body>
