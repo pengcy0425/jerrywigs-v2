@@ -2467,7 +2467,20 @@ document.querySelectorAll('.faq-q').forEach(q => {
       img.src = img.dataset.motion;
       video.replaceWith(img);
     };
-    video.src = img.dataset.motion.replace('.webp', '.mp4');
+    // Retry a stalled first response once, without restarting a playing clip.
+    const url = img.dataset.motion.replace('.webp', '.mp4');
+    let retry;
+    function watchStart() {
+      clearTimeout(retry);
+      retry = setTimeout(() => {
+        if (clips.get(img) !== video || video.readyState || document.hidden) return;
+        video.src = url + '?retry=1';
+        sync(img);
+      }, 4500);
+    }
+    video.addEventListener('loadedmetadata', () => clearTimeout(retry));
+    video.src = url;
+    watchStart();
     img.replaceWith(video);
     sync(img);
   }
@@ -2492,7 +2505,18 @@ document.querySelectorAll('.faq-q').forEach(q => {
   figures.forEach(figure => playback.observe(figure));
   document.addEventListener('visibilitychange', () => stills.forEach(sync));
   window.addEventListener('pageshow', () => stills.forEach(sync));
-  window.addEventListener('load', () => {
+  // Don't wait for unrelated below-fold photos or external embeds.
+  const hero = document.querySelector('#hero .hero-bg');
+  const cover = new Image();
+  const background = hero && getComputedStyle(hero).backgroundImage.match(/url\(["']?([^"')]+)/);
+  if (background) cover.src = background[1];
+  const firstSlide = document.querySelector('#hero .hero-slide.active img');
+  const ready = image => new Promise(resolve => {
+    if (!image || image.complete) return resolve();
+    image.addEventListener('load', resolve, {once:true});
+    image.addEventListener('error', resolve, {once:true});
+  });
+  Promise.all([ready(cover), ready(firstSlide)]).then(() => {
     const warm = () => {
       prepare(stills[0]);
       const ahead = new IntersectionObserver(entries => {
@@ -2505,7 +2529,7 @@ document.querySelectorAll('.faq-q').forEach(q => {
     };
     if (window.requestIdleCallback) requestIdleCallback(warm, {timeout:600});
     else setTimeout(warm, 100);
-  }, {once:true});
+  });
 })();
 </script>
 </body>
