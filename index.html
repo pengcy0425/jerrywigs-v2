@@ -20,15 +20,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-N7SCQCJF');</script>
 <!-- End Google Tag Manager -->
    <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-17969294990"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'AW-17969294990');
-</script>
-   <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZEWBZLM6W4"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -2273,7 +2264,6 @@ document.querySelectorAll('a[href*="wa.me"]').forEach(link => {
     const text = encodeURIComponent('發送代碼「jerry1110」即可獲得優惠！');
     const url = baseUrl + '?text=' + text;
     fbq('track', 'Purchase', {value: 100, currency: 'CNY'});
-    gtag('event', 'conversion', { 'send_to': 'AW-17969294990' });
     setTimeout(() => window.open(url, '_blank'), 300);
   });
 });
@@ -2530,6 +2520,143 @@ document.querySelectorAll('.faq-q').forEach(q => {
     if (window.requestIdleCallback) requestIdleCallback(warm, {timeout:600});
     else setTimeout(warm, 100);
   });
+})();
+</script>
+<script>
+// GA4 only. Ads remains owned by GTM. GA4 derives whatsapp_click from wa_intent.
+(() => {
+  const all = s => [...document.querySelectorAll(s)];
+  const popup = document.querySelector('#jy-offer');
+  const section = el => el.closest('section')?.id || 'footer';
+  const cards = all('.case-card'), questions = all('.faq-q');
+  const code = (name,i) => name+'_'+String(i+1).padStart(2,'0');
+  const depth = () => Math.max(0,Math.min(100,Math.floor(100*(scrollY+innerHeight+1)/document.documentElement.scrollHeight)));
+  let elapsed=0, last=performance.now(), shown=null, reason='expired';
+  function send(name,area,step,content='',extra={}) {
+    try {
+      gtag('event',name,{send_to:'G-ZEWBZLM6W4',page_type:'home',section_name:area,
+        step_label:step,action_detail:[area,content,step].filter(Boolean).join(' / '),
+        ...(content && {content_code:content}),engaged_seconds:Math.floor(elapsed/1000),
+        scroll_percent:depth(),...extra});
+    } catch {}
+  }
+  const promo = {promotion_id:'holiday_2026'};
+  function offer() {
+    if(popup.open && shown===null && !document.hidden) {
+      shown=elapsed;
+      send('view_promotion','popup','view',promo.promotion_id,promo);
+    }
+  }
+  new MutationObserver(offer).observe(popup,{attributes:true,attributeFilter:['open']});
+  offer();
+  popup.addEventListener('cancel',()=>reason='escape');
+  popup.addEventListener('close',()=>{
+    if(shown!==null && reason!=='select') send('popup_close','popup',reason,promo.promotion_id,
+      {...promo,popup_seconds:Math.round((elapsed-shown)/1000)});
+    shown=null;
+  });
+  const entries=[
+    ['.nav-cta','navbar','navigation'],['.btn-main','hero_primary','hero'],
+    ['.btn-ghost','hero_secondary','hero'],['#jerry-best a','hot_product_3980','jerry-best'],
+    ['.cta-bar-btn','bottom_cta','bottom'],['#waBtn','floating','floating'],
+    ['#jy-offer a','promotion_popup','popup']
+  ];
+  document.addEventListener('click',e=>{
+    const el=e.target, a=el.closest('a[href^="https://wa.me/"]');
+    if(a) {
+      const [,location,area]=entries.find(([s])=>a.matches(s)) || ['','other',section(a)];
+      const special=area==='popup';
+      if(special) {
+        reason='select';
+        send('select_promotion',area,'select',promo.promotion_id,promo);
+      }
+      send('wa_intent',area,'whatsapp',location,{button_location:location,
+        button_text:(a.getAttribute('aria-label')||a.textContent.trim()||'WhatsApp').replace(/\s+/g,' ').slice(0,80),
+        ...(special && promo)});
+      return;
+    }
+    if(el.closest('.jy-close')) reason='dismiss';
+    if(el.closest('.jy-more')) reason='continue';
+    const q=el.closest('.faq-q'), card=el.closest('.case-card');
+    if(q && !q.classList.contains('open')) send('faq_open','faq','open',code('faq',questions.indexOf(q)));
+    if(card) send('case_click','cases','click',code('case',cards.indexOf(card)));
+    const btn=el.closest('.carousel-btn,.slider-btn,.carousel-dot,.review-dot');
+    if(btn) send('carousel_interaction',section(btn),btn.matches('.carousel-dot,.review-dot')?'dot':
+      btn.textContent.includes('←')?'prev':'next',code('control',all('.carousel-btn,.slider-btn,.carousel-dot,.review-dot').indexOf(btn)));
+  },true);
+  let start;
+  document.addEventListener('touchstart',e=>start=e.touches[0],{passive:true});
+  document.addEventListener('touchend',e=>{
+    const t=e.changedTouches[0], el=e.target.closest('.hero-carousel,#reviewTrack,#cases .slider-track');
+    if(!el || !start) return;
+    const dx=t.clientX-start.clientX;
+    if(Math.abs(dx)>Math.max(40,Math.abs(t.clientY-start.clientY)))
+      send('carousel_interaction',section(el),dx<0?'swipe_next':'swipe_prev');
+  },{passive:true});
+
+  const times=[5,10,30,60,120,180], depths=[10,25,50,75,100];
+  const watching=new Map();
+  const observer=new IntersectionObserver(records=>{
+    for(const r of records) {
+      const item=watching.get(r.target);
+      if(!item) continue;
+      item.ratio=r.intersectionRatio;
+      if(item.ratio<.5) item.since=null;
+      if(!r.isIntersecting) item.prev=null;
+    }
+  },{threshold:[0,.5]});
+  function watch(el,type,id) {
+    watching.set(el,{type,id,ratio:0,since:null,prev:null,played:0,steps:[0,2,5,10]});
+    observer.observe(el);
+  }
+  all('section[id],footer').forEach(el=>watch(el,'section_view',''));
+  cards.forEach((el,i)=>watch(el,'case_view',code('case',i)));
+  all('#jerry-best figure,#jerry-fit figure').forEach((el,i)=>watch(el,'media_view',
+    ['hairline_3980','stability_bad','stability_good'][i]));
+  function reset() {
+    last=performance.now();
+    for(const item of watching.values()) item.prev=item.since=null;
+  }
+  document.addEventListener('visibilitychange',reset);
+  window.addEventListener('pageshow',reset);
+  setInterval(()=>{
+    if(document.hidden) return;
+    const now=performance.now(), delta=Math.min(1000,now-last);
+    last=now;
+    elapsed+=delta;
+    while(times.length && elapsed>=times[0]*1000) send('engaged_time','page','time_'+times.shift());
+    if(popup.open) { offer(); reset(); return; }
+    while(scrollY>0 && depths.length && depth()>=depths[0]) send('scroll_depth','page','depth_'+depths.shift());
+    for(const [el,item] of watching) {
+      const {type,id,ratio}=item;
+      let visible=ratio>=.5;
+      if(!visible && ratio>0 && type==='section_view') {
+        const r=el.getBoundingClientRect();
+        visible=r.height>innerHeight && Math.min(innerHeight,r.bottom)-Math.max(0,r.top)>=innerHeight/2;
+      }
+      if(!visible) { item.prev=item.since=null; continue; }
+      if(type==='media_view') {
+        const v=el.querySelector('video');
+        if(!v || v.paused || v.seeking || v.readyState<2) { item.prev=null; continue; }
+        if(item.prev!==null) {
+          const diff=v.currentTime-item.prev;
+          item.played+=Math.max(0,Math.min(delta/1000+.05,diff<0?v.duration+diff:diff));
+        }
+        item.prev=v.currentTime;
+        while(item.steps.length && item.played>=item.steps[0]) {
+          const step=item.steps.shift();
+          send(type,section(el),step?'media_'+step:'enter',id,{media_seconds:step});
+        }
+        if(item.steps.length) continue;
+      } else {
+        item.since ??= now;
+        if(now-item.since<2000) continue;
+        send(type,section(el),'view',id);
+      }
+      observer.unobserve(el);
+      watching.delete(el);
+    }
+  },250);
 })();
 </script>
 </body>
